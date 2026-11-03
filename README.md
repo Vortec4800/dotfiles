@@ -6,8 +6,16 @@ Originally forked from [mathiasbynens/dotfiles](https://github.com/mathiasbynens
 
 ## A new Mac
 
-1. Sign in with your Apple ID (System Settings), so App Store apps can install later. Install Xcode separately if you need it.
-2. Install the Command Line Tools, then clone:
+1. In Setup Assistant:
+   - Don't transfer from another Mac. Migration Assistant brings over the old Mac's SSH key and `~/.config/dotfiles/machine.env`, and bootstrap would then take over that Mac's name and keys.
+   - Use the same account name as on your other Macs. SSH between them logs in with it, and devsync needs the same home folder everywhere.
+   - Sign in with your Apple ID, so App Store apps can install later, and add a fingerprint, since `macos.sh` turns on Touch ID for `sudo`.
+
+   Install Xcode separately if you need it.
+2. Before running bootstrap:
+   - Give Terminal Full Disk Access (System Settings → Privacy & Security), then quit and reopen it. The ssh stage needs it to turn on Remote Login, without which this Mac has no host key to share, and `macos.sh` needs it to set Safari and Mail.
+   - On a personal Mac, run `devsync handoff` on the Mac with your newest work, and leave it alone until this one has run `devsync pickup` (step 6).
+3. Install the Command Line Tools, then clone:
 
    ```bash
    xcode-select --install
@@ -17,7 +25,7 @@ Originally forked from [mathiasbynens/dotfiles](https://github.com/mathiasbynens
    git clone https://github.com/Vortec4800/dotfiles.git ~/dotfiles
    ```
 
-3. Preview, then run:
+4. Preview, then run:
 
    ```bash
    ~/dotfiles/bootstrap.sh --dry-run
@@ -27,6 +35,8 @@ Originally forked from [mathiasbynens/dotfiles](https://github.com/mathiasbynens
    ~/dotfiles/bootstrap.sh
    ```
 
+   A dry run can't ask questions, so it previews a personal Mac named `this-mac`. To preview this one, put `DOTFILES_PROFILE=… DOTFILES_ALIAS=…` in front of the dry run only: on a real run they skip the questions, and the answers are never saved.
+
    It asks, once, whether this is a **work** or a **personal** Mac and for a short name (`mbp`, `studio`, `work-mbp`). Along the way it asks for:
    - an SSH key passphrase (stored in the Keychain)
    - a GitHub login in the browser, which uploads the key for authentication and signing
@@ -34,21 +44,20 @@ Originally forked from [mathiasbynens/dotfiles](https://github.com/mathiasbynens
    - App Store sign-in
 
    Stages can be run on their own: `./bootstrap.sh brew`, `./bootstrap.sh ssh git`, and so on (`--help` lists them).
-4. Push this Mac's keys, so your other Macs trust it. Bootstrap writes them to `ssh/keys/` and `ssh/hosts/`, and at the end offers to commit and push them. If the clone uses HTTPS, it switches `origin` to SSH first, since GitHub has this Mac's key by then. To do it yourself instead:
+5. Push this Mac's keys, so your other Macs trust it. Bootstrap writes them to `ssh/keys/` and `ssh/hosts/`, and at the end offers to commit and push them. If the clone uses HTTPS, it switches `origin` to SSH first, since GitHub has this Mac's key by then. To do it yourself instead:
 
    ```bash
    cd ~/dotfiles && git remote set-url origin git@github.com:Vortec4800/dotfiles.git && git add ssh && git commit -m "Add <name>'s SSH keys" && git pull --rebase && git push
    ```
 
    Then run `dotsync` on each of your other Macs.
-5. On a personal Mac, the last stage offers to set up [devsync](https://github.com/Vortec4800/devsync) (private), which syncs `~/Projects` and `~/.claude` through Voyager.
+6. On a personal Mac, the last stage offers to set up [devsync](https://github.com/Vortec4800/devsync) (private), which syncs `~/Projects` and `~/.claude` through Voyager. Then run `devsync pickup`, and don't open Claude until it finishes: until the synced settings arrive, Claude Code's default 30-day cleanup could delete old transcripts on every Mac.
 
 ### By hand
 
 - **Tailscale:** rename this Mac in the admin console to its short name, so `ssh <name>` works from anywhere on the tailnet.
 - **Voyager:** paste the output of `./bootstrap.sh ssh --print-keys` into Unraid's Users → root → SSH authorized keys.
 - **Work Macs on GitLab:** add `~/.ssh/id_ed25519.pub` under Preferences → SSH Keys, usage "Authentication & Signing".
-- **Full Disk Access** for Terminal (Privacy & Security), before `macos.sh` runs, so it can set Safari and Mail.
 - iCloud Drive's "Desktop & Documents Folders", and the Dock's app layout.
 - Apps no script can install:
   - iPad apps from the App Store: CARROT, Callsheet, Overcast, Frame TV Pics, Channels
