@@ -23,6 +23,7 @@ cask "stats"
 cask "tailscale-app"
 cask "vlc"
 cask "balenaetcher"
+cask "openlogi"
 
 # Mac App Store
 mas "BBEdit", id: 404009241
