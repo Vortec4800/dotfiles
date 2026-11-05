@@ -1,9 +1,11 @@
 # Extra PATH entries. `typeset -U` drops duplicates, and `(N-/)` skips
 # folders that don't exist, so tools that aren't installed leave no trace.
+# ~/.local/bin is the exception: installers create it on demand and check
+# PATH for it, so it's listed even before it exists.
 # Installers that append to ~/.zshrc or ~/.zprofile belong here instead.
 typeset -U path
 path=(
-	$HOME/.local/bin(N-/)
+	$HOME/.local/bin
 	$path
 	$HOME/Library/Android/sdk/platform-tools(N-/)
 	$HOME/Library/Android/sdk/cmdline-tools/latest/bin(N-/)
