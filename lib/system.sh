@@ -16,8 +16,9 @@ stage_xcode() {
 
 stage_profile() {
 	hdr "This Mac"
+	# A Mac set up before roles existed has no ROLE and stays a desktop, unasked
 	if [ -n "$PROFILE" ] && [ -n "$ALIAS" ]; then
-		ok "profile $PROFILE, alias $ALIAS ($(tildify "$STATE_FILE"))"
+		ok "profile $PROFILE, alias $ALIAS, ${ROLE:-desktop} ($(tildify "$STATE_FILE"))"
 		return 0
 	fi
 	local answer
@@ -48,15 +49,34 @@ stage_profile() {
 			warn "use lowercase letters, digits and hyphens"
 		fi
 	done
+	while [ -z "$ROLE" ]; do
+		# The default answers a dry run, so it previews a desktop
+		ask answer "Desktop, or headless (a server you mostly reach over SSH: no desktop apps)? (desktop/headless)" desktop
+		case $answer in
+			desktop|headless) ROLE=$answer ;;
+			*) warn "type desktop or headless" ;;
+		esac
+	done
 	save_state
 }
 
-# The Brewfiles for this profile, in install order
+# The Brewfiles for this Mac, in install order. A headless Mac gets the
+# command-line tools and Brewfile.headless only.
 brewfiles() {
-	printf '%s\n' "$DOTFILES/Brewfile" "$DOTFILES/Brewfile.apps" "$DOTFILES/Brewfile.$PROFILE"
+	local f
+	if headless; then
+		set -- Brewfile Brewfile.headless
+	else
+		set -- Brewfile Brewfile.dev Brewfile.apps "Brewfile.$PROFILE"
+	fi
+	for f in "$@"; do
+		if [ -f "$DOTFILES/$f" ]; then
+			printf '%s\n' "$DOTFILES/$f"
+		fi
+	done
 }
 
-# brewfile_lines main|mas: the entries from every Brewfile for this profile.
+# brewfile_lines main|mas: the entries from every Brewfile for this Mac.
 # "main" puts all taps first, then formulae and casks; "mas" is App Store apps only.
 brewfile_lines() {
 	local files=()
@@ -129,7 +149,7 @@ stage_brew() {
 		eval "$(/opt/homebrew/bin/brew shellenv)"
 		ok "$(brew --version | head -n 1)"
 	fi
-	info "Brewfiles: $(brewfiles | sed "s|^$DOTFILES/||" | tr '\n' ' ')"
+	info "Brewfiles for a ${ROLE:-desktop} Mac: $(brewfiles | sed "s|^$DOTFILES/||" | tr '\n' ' ')"
 
 	brew_offer_adopt
 	if ! brewfile_lines main | bundle "formulae and casks"; then

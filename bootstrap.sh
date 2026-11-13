@@ -7,16 +7,17 @@
 #
 # Stages, in the order `all` runs them:
 #   xcode      Xcode Command Line Tools
-#   profile    is this a work or a personal Mac, and its short name (asked once)
-#   brew       Homebrew, then Brewfile + Brewfile.apps + Brewfile.<profile>
+#   profile    work or personal Mac, its short name, desktop or headless (asked once)
+#   brew       Homebrew, then Brewfile + Brewfile.dev + Brewfile.apps + Brewfile.<profile>;
+#              a headless Mac gets Brewfile + Brewfile.headless only
 #   link       symlink everything in home/ into ~ (existing files are backed up)
 #   zsh        oh-my-zsh, if missing
 #   ssh        key, GitHub, logins between your machines, key-only sshd
 #   git        ~/.gitconfig.local identity and commit signing
-#   node       Node versions with fnm, global npm packages
+#   node       Node versions with fnm; global npm packages on desktop Macs
 #   claude     seed ~/.claude with the baseline in claude/ (never overwrites)
 #   macos      macos.sh
-#   devsync    personal Macs: clone and set up ~/devsync
+#   devsync    personal desktop Macs: clone and set up ~/devsync
 #
 # Other commands:
 #   sync                           pull this repo, then refresh links and SSH keys/hosts (alias: dotsync)
@@ -27,7 +28,8 @@
 #   claude --capture               refresh claude/ from this Mac's ~/.claude, for review
 #
 # Backups go to ~/.dotfiles-backup/<timestamp>/. Machine state lives in
-# ~/.config/dotfiles/machine.env (DOTFILES_PROFILE / DOTFILES_ALIAS override it).
+# ~/.config/dotfiles/machine.env (DOTFILES_PROFILE / DOTFILES_ALIAS /
+# DOTFILES_ROLE override it). A machine.env without ROLE means desktop.
 # When this Mac's SSH keys in the repo are new or changed, the end of any run
 # offers to commit and push them.
 
@@ -101,8 +103,8 @@ main() {
 
 	[ -n "$stages" ] || stages=$ALL_STAGES
 	for stage in $stages; do
-		# devsync isn't part of a work Mac's setup at all
-		if [ "$stage" = devsync ] && [ "$explicit" = 0 ] && [ "$PROFILE" = work ]; then
+		# devsync isn't part of a work or a headless Mac's setup; ask for it by name
+		if [ "$stage" = devsync ] && [ "$explicit" = 0 ] && { [ "$PROFILE" = work ] || headless; }; then
 			continue
 		fi
 		case $stage in

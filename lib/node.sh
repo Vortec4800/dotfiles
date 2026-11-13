@@ -1,5 +1,6 @@
 # shellcheck shell=bash
-# Stage: node. Node versions via fnm, and global npm packages on the default one.
+# Stage: node. Node versions via fnm, and global npm packages on the default one
+# (desktop Macs only).
 
 NODE_VERSIONS="22 20 24"                # the first one becomes the default
 NPM_GLOBALS_ALL="firebase-tools"
@@ -22,6 +23,10 @@ stage_node() {
 		run fnm install "$v"
 	done
 	run fnm default "$default"
+	if headless; then
+		info "headless Mac: no global npm packages"
+		return 0
+	fi
 	if [ "$PROFILE" = work ]; then
 		globals="$globals $NPM_GLOBALS_WORK"
 	else

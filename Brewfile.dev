@@ -1,0 +1,12 @@
+# App development tools for desktop Macs. Headless Macs skip this file: these
+# need Xcode or Android Studio, and apktool alone pulls in a full JDK.
+
+# iOS
+brew "swiftformat"
+brew "swiftgen"
+brew "swift-outdated"
+brew "xcbeautify"
+brew "xcode-build-server"
+
+# Android
+brew "apktool"

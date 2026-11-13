@@ -1,5 +1,6 @@
-# Apps for every Mac. App Store apps install only if your Apple ID already owns
-# them; bootstrap asks you to sign in to the App Store before installing them.
+# Apps for every desktop Mac; headless Macs skip this file. App Store apps install
+# only if your Apple ID already owns them; bootstrap asks you to sign in to the
+# App Store before installing them.
 
 # Development
 cask "tower"

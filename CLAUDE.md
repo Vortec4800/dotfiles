@@ -14,7 +14,7 @@ Cory's macOS dotfiles for work and personal Macs: zsh + oh-my-zsh (`steeef`), Ho
 
 - `link` symlinks every file under `home/` to the same path under `~`, moving anything in the way to `~/.dotfiles-backup/<timestamp>/`. Edits through `~` land in the repo.
 - `claude/` is **copied** into `~/.claude` only where a file is missing; never linked. On personal Macs devsync syncs `~/.claude`, and its `setup.sh` rewrites `settings.json`.
-- Machine state (profile `work`/`personal`, SSH alias) is in `~/.config/dotfiles/machine.env`; `DOTFILES_PROFILE` and `DOTFILES_ALIAS` override it.
+- Machine state (profile `work`/`personal`, SSH alias, role `desktop`/`headless`) is in `~/.config/dotfiles/machine.env`; `DOTFILES_PROFILE`, `DOTFILES_ALIAS` and `DOTFILES_ROLE` override it. No `ROLE` means desktop. A headless Mac's brew stage installs only `Brewfile` + `Brewfile.headless`, and it gets no global npm packages and no devsync unless that stage is named.
 - Generated, never hand-edited: `~/.gitconfig.local`, `~/.config/git/allowed_signers`, `~/.ssh/known_hosts.dotfiles`, `~/.ssh/config.d/dotfiles-hosts`, and the marked block in `~/.ssh/authorized_keys`.
 
 **Don't run `bootstrap.sh` (except with `--dry-run`) or `macos.sh` yourself.** They change `~`, prompt on `/dev/tty`, need `sudo`, and `macos.sh` restarts Finder and the Dock. `--dry-run` is safe and is the way to show what a run would do. To exercise stages for real, run them from a scratch copy of the repo with `HOME` pointed at a scratch folder.

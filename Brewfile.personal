@@ -1,4 +1,4 @@
-# Personal Macs only (profile "personal").
+# Personal Macs only (profile "personal"). Headless Macs skip this file.
 
 tap "stripe/stripe-cli"
 

@@ -11,6 +11,7 @@ BACKED_UP=0
 REPO_CHANGED=0
 PROFILE=""
 ALIAS=""
+ROLE=""     # desktop or headless; empty (an older machine.env) means desktop
 
 if [ -t 1 ]; then
 	C_BOLD=$'\033[1m' C_DIM=$'\033[2m' C_RED=$'\033[31m' C_GREEN=$'\033[32m' C_YELLOW=$'\033[33m' C_OFF=$'\033[0m'
@@ -75,7 +76,8 @@ ask() {
 	printf -v "$_ask_var" '%s' "$_ask_ans"
 }
 
-# Machine state: profile (work/personal) and SSH alias, kept outside the repo.
+# Machine state: profile (work/personal), SSH alias and role (desktop/headless),
+# kept outside the repo.
 state_get() {
 	if [ -f "$STATE_FILE" ]; then
 		grep "^$1=" "$STATE_FILE" | tail -n 1 | cut -d= -f2- || true
@@ -85,10 +87,20 @@ state_get() {
 load_state() {
 	PROFILE=${DOTFILES_PROFILE:-$(state_get PROFILE)}
 	ALIAS=${DOTFILES_ALIAS:-$(state_get ALIAS)}
+	ROLE=${DOTFILES_ROLE:-$(state_get ROLE)}
+	# A typo here would quietly install every desktop app
+	case $ROLE in
+		""|desktop|headless) ;;
+		*) die "role must be desktop or headless, not \"$ROLE\" (DOTFILES_ROLE or $(tildify "$STATE_FILE"))" ;;
+	esac
 }
 
 save_state() {
-	printf 'PROFILE=%s\nALIAS=%s\n' "$PROFILE" "$ALIAS" | write_file "$STATE_FILE" 644
+	printf 'PROFILE=%s\nALIAS=%s\nROLE=%s\n' "$PROFILE" "$ALIAS" "${ROLE:-desktop}" | write_file "$STATE_FILE" 644
+}
+
+headless() {
+	[ "$ROLE" = headless ]
 }
 
 # Move a file or folder into this run's backup folder, keeping its path under ~

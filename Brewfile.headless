@@ -1,0 +1,13 @@
+# Headless Macs only (role "headless"): servers you mostly reach over SSH.
+# `./bootstrap.sh brew` installs Brewfile and this file, and nothing else: no
+# Brewfile.dev, Brewfile.apps, Brewfile.work or Brewfile.personal, and no App
+# Store apps unless they're listed here.
+#
+# Both apps below run only once a user is logged in, so after a reboot the Mac
+# is off the tailnet until someone logs in (or automatic login does). Tailscale's
+# daemon variant connects before login and can be a Tailscale SSH server, but
+# has no app. To switch, replace the cask line with brew "tailscale", then run
+# `sudo brew services start tailscale` and `sudo tailscale up`.
+
+cask "tailscale-app"
+cask "docker-desktop"

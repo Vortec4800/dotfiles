@@ -1,5 +1,6 @@
-# Work Macs only (profile "work"). Apps that the company's device management
-# installs (Office, Teams, Defender, Company Portal, …) never go here.
+# Work Macs only (profile "work"). Headless Macs skip this file. Apps that the
+# company's device management installs (Office, Teams, Defender, Company Portal,
+# …) never go here.
 
 brew "awscli"
 brew "aws-sam-cli"
